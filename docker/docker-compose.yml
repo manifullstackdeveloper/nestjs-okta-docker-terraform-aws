@@ -1,0 +1,83 @@
+version: '3.8'
+
+services:
+  # NestJS Application
+  app:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.dev
+    container_name: nestjs-app
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=development
+      - PORT=3000
+      - API_PREFIX=api
+      - MONGODB_URI=mongodb://mongodb:27017/nestjs-app
+      - POSTGRES_HOST=postgres
+      - POSTGRES_PORT=5432
+      - POSTGRES_DATABASE=nestjs_app
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_SSL=false
+      - OKTA_ISSUER=${OKTA_ISSUER:-}
+      - OKTA_AUDIENCE=${OKTA_AUDIENCE:-}
+      - OKTA_CLIENT_ID=${OKTA_CLIENT_ID:-}
+      - AES_KEY=${AES_KEY:-}
+      - SWAGGER_ENABLED=true
+    volumes:
+      - ../src:/app/src
+      - ../package.json:/app/package.json
+      - ../tsconfig.json:/app/tsconfig.json
+    depends_on:
+      - mongodb
+      - postgres
+    networks:
+      - nestjs-network
+
+  # MongoDB Database
+  mongodb:
+    image: mongo:7
+    container_name: nestjs-mongodb
+    ports:
+      - "27017:27017"
+    environment:
+      - MONGO_INITDB_DATABASE=nestjs-app
+    volumes:
+      - mongodb_data:/data/db
+    networks:
+      - nestjs-network
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15-alpine
+    container_name: nestjs-postgres
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DB=nestjs_app
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - nestjs-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  mongodb_data:
+  postgres_data:
+
+networks:
+  nestjs-network:
+    driver: bridge
+

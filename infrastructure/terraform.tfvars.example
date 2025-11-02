@@ -1,0 +1,38 @@
+# Example Terraform variable values
+# Copy this file to terraform.tfvars and fill in your values
+
+aws_region   = "us-east-1"
+environment  = "dev"
+app_name     = "nestjs-app"
+
+# VPC Configuration
+vpc_cidr = "10.0.0.0/16"
+availability_zones = ["us-east-1a", "us-east-1b"]
+
+# SSL Certificate (create in ACM first or provide existing ARN)
+certificate_arn = "arn:aws:acm:us-east-1:123456789012:certificate/xxxxx"
+
+# Container Configuration
+container_image = "123456789012.dkr.ecr.us-east-1.amazonaws.com/nestjs-app:latest"
+container_port  = 3000
+container_cpu   = 512
+container_memory = 1024
+desired_count   = 2
+
+# SSM and Secrets Manager Prefixes
+ssm_parameter_prefix   = "/nestjs-app/dev"
+secrets_manager_prefix = "nestjs-app/dev"
+
+# Environment Variables (non-sensitive)
+environment_variables = {
+  NODE_ENV        = "production"
+  API_PREFIX      = "api"
+  SWAGGER_ENABLED = "false"
+}
+
+# Logging
+log_retention_days = 7
+
+# Whether to create SSM parameters/secrets via Terraform
+create_ssm_secrets = false
+
